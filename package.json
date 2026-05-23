@@ -1,0 +1,22 @@
+{
+  "name": "bmad-marketplace",
+  "version": "0.1.0",
+  "description": "Spec, docs, validator, and reference modules for the BMAD module ecosystem.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://github.com/bmad-code-org/bmad-marketplace",
+  "scripts": {
+    "validate": "node scripts/validate-module.mjs",
+    "validate:minimal": "node scripts/validate-module.mjs examples/minimal/acme-md-lint",
+    "validate:comprehensive": "node scripts/validate-module.mjs examples/comprehensive/acme-devlog"
+  },
+  "dependencies": {
+    "semver": "^7.6.0",
+    "smol-toml": "^1.3.0",
+    "yaml": "^2.5.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
