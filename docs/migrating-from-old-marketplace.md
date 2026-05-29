@@ -140,8 +140,9 @@ skill:
 
 > "install the module `your-org/your-repo`"
 
-See the [BMAD-METHOD custom-module docs](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/docs/how-to/install-custom-modules.md)
-for the installer-side details.
+See [`spec.md` §12 (install-time semantics)](spec.md#12-install-time-semantics)
+for the installer-side contract. (The `bmad-module` skill's end-user docs ship
+with BMAD-METHOD core, pending upstream.)
 
 ## What happens to already-installed copies
 

@@ -83,7 +83,7 @@ Installing is handled by the `bmad-module` skill, which ships with **BMAD-METHOD
 
 > "install the module `acme/acme-devlog`"
 
-`<source>` accepts a GitHub shorthand (`owner/repo`), a full git URL (`https://…`, `git@…`), or a local path. For the installer's verbs, flags, and exit codes, see the [BMAD-METHOD custom-module docs](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/docs/how-to/install-custom-modules.md).
+`<source>` accepts a GitHub shorthand (`owner/repo`), a full git URL (`https://…`, `git@…`), or a local path. The normative contract for what the installer does — verbs, install layout, and manifest registration — is [`docs/spec.md` §12 (install-time semantics)](docs/spec.md#12-install-time-semantics). The `bmad-module` skill's own end-user docs ship with BMAD-METHOD core (pending upstream).
 
 ---
 
@@ -153,7 +153,7 @@ Enforces 15 spec checks (`C01`–`C15`) and emits 4 advisory warnings (`W01`–`
 
 The pieces that *consume* a conforming module are part of **BMAD-METHOD core**, not this repo. They're documented here only so you understand the contract your module is validated against.
 
-- **The `bmad-module` install skill** — `install` / `update` / `remove` / `list` verbs for community modules. It clones the source, validates the manifest, copies the module into `_bmad/<bmad.code>/`, and registers it in the BMAD manifests with `source: 'community'`. Claude-only surfaces (hooks, MCP/LSP servers, agents, commands, settings) are **copied but not activated** — wiring them up is the user's choice via Claude Code's plugin manager. See the [BMAD-METHOD custom-module docs](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/docs/how-to/install-custom-modules.md).
+- **The `bmad-module` install skill** — `install` / `update` / `remove` / `list` verbs for community modules. It clones the source, validates the manifest, copies the module into `_bmad/<bmad.code>/`, and registers it in the BMAD manifests with `source: 'community'`. Claude-only surfaces (hooks, MCP/LSP servers, agents, commands, settings) are **copied but not activated** — wiring them up is the user's choice via Claude Code's plugin manager. Its behavior is specified normatively in [`docs/spec.md` §12](docs/spec.md#12-install-time-semantics); the skill's end-user docs ship with BMAD-METHOD core (pending upstream).
 - **The installer manifest patch** — teaches BMAD-METHOD's manifest generator to preserve `source: "community"` rows when it regenerates `skill-manifest.csv` / `files-manifest.csv`, so re-running `bmad install` doesn't drop installed community modules.
 
 Spec §12 (install-time semantics) is the normative description of what the installer must do; the implementation lives upstream.
