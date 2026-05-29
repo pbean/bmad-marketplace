@@ -142,7 +142,7 @@ skill:
 
 See [`spec.md` §12 (install-time semantics)](spec.md#12-install-time-semantics)
 for the installer-side contract. (The `bmad-module` skill's end-user docs ship
-with BMAD-METHOD core, pending upstream.)
+with BMAD-METHOD core.)
 
 ## What happens to already-installed copies
 

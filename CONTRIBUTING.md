@@ -22,10 +22,9 @@ install tooling lives:
   README](README.md#authoring-a-module) and
   [`docs/migrating-from-old-marketplace.md`](docs/migrating-from-old-marketplace.md)
   if you are moving from the old curated marketplace.
-- **The `bmad-module` install skill and the installer manifest patch ship with
-  BMAD-METHOD core**, not from here. Contributions to install behavior belong
-  in the [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD)
-  repository.
+- **The `bmad-module` install skill ships with BMAD-METHOD core**, not from
+  here. Contributions to install behavior belong in the
+  [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) repository.
 
 So contributions here fall into four buckets: **the spec**, **the validator**,
 **the reference examples**, and **the docs**.
