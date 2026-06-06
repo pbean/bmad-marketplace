@@ -1,8 +1,8 @@
 # BMAD Module Manifest Specification
 
 **Spec version:** 1.0.0
-**Status:** Draft
-**Last updated:** 2026-05-21
+**Status:** Released
+**Last updated:** 2026-06-06
 
 ---
 
@@ -106,13 +106,13 @@ All BMAD-specific extensions live under one nested object. Claude Code silently 
 
 ### 6.4 Legacy module bridge
 
-These fields let a module point the BMAD installer at existing `module.yaml` / `module-help.csv` files. See §10 for why these survive.
+These fields let a module point BMAD's install logic — the `bmad-module` skill and the BMAD-METHOD installer, which share the same resolution strategies — at existing `module.yaml` / `module-help.csv` files. See §10 for why these survive.
 
 | Field | Type | Purpose |
 |---|---|---|
 | `bmad.moduleDefinition` | string | Relative path to `module.yaml`. Default: `skills/module.yaml`. |
 | `bmad.moduleHelpCsv` | string | Relative path to `module-help.csv`. Default: `skills/module-help.csv`. |
-| `bmad.setupSkill` | string | Name of a `-setup` skill (**MUST** end in `-setup`). Triggers PluginResolver Strategy 2. |
+| `bmad.setupSkill` | string | Name of a `-setup` skill (**MUST** end in `-setup`). Triggers the setup-skill resolution strategy (Strategy 2). |
 
 ### 6.5 Customization
 
@@ -127,7 +127,7 @@ These fields let a module point the BMAD installer at existing `module.yaml` / `
 | `bmad.dependencies.modules[]` | object[] | Required BMAD modules, by install code. Each entry: `{code: string, version: string}` (version is a semver range). |
 | `bmad.dependencies.community[]` | object[] | Required peer community modules, fetchable from the marketplace. Each entry: `{name: string, version: string, repository: string}`. |
 
-The install skill **SHOULD** abort with a clear error if a declared module dependency is missing from `_bmad/_config/manifest.yaml`. Community-module dependencies are advisory in v1.0.0 (warn, do not block).
+Dependencies are advisory in v1.0.0: the install skill **SHOULD** warn (best-effort) when a declared module dependency is not present in `_bmad/_config/manifest.yaml`, but does not block the install. Community-module dependencies are likewise advisory (warn, do not block).
 
 ### 6.7 Install hints
 
@@ -202,7 +202,7 @@ Naming: BMAD persona-agent skills **SHOULD** be named `bmad-agent-<role>` (e.g. 
 
 ## 10. Why `module.yaml` survives
 
-`plugin.json` describes **static metadata**. `module.yaml` describes **install-time interactive behavior**: config prompts, default values, agent rosters, output-folder defaults. BMAD's `PluginResolver` reads these at install time to drive the configuration UX.
+`plugin.json` describes **static metadata**. `module.yaml` describes **install-time interactive behavior**: config prompts, default values, agent rosters, output-folder defaults. BMAD's install logic — the `bmad-module` skill and the BMAD-METHOD installer share the same resolution strategies — reads these at install time to drive the configuration UX.
 
 `plugin.json` does not, and should not, carry interactive prompt definitions — that's behavior, not metadata. The two files coexist:
 
@@ -211,7 +211,7 @@ Naming: BMAD persona-agent skills **SHOULD** be named `bmad-agent-<role>` (e.g. 
 
 If a module defines config prompts or an agent roster, it **MUST** ship `module.yaml`. Default location is `skills/module.yaml`; override via `bmad.moduleDefinition`.
 
-A module without prompts or roster (e.g. a single skill that needs no setup) **MAY** omit `module.yaml`; BMAD's PluginResolver Strategy 5 synthesizes a minimal definition from the manifest.
+A module without prompts or roster (e.g. a single skill that needs no setup) **MAY** omit `module.yaml`; the resolver's fallback strategy (Strategy 5) synthesizes a minimal definition from the manifest.
 
 ## 11. Repository structure
 
@@ -271,9 +271,11 @@ Skill-level customization (BMAD personas, workflow knobs) lives in `<skill>/cust
 
 ## 12. Install-time semantics
 
+The same contract resolves both module formats: a current-spec repo (a `plugin.json` with a `bmad` block) and a legacy repo (a `.claude-plugin/marketplace.json` + `module.yaml`) install into the same on-disk layout.
+
 When `bmad-module install` processes a manifest:
 
-1. The module repo is cloned (or copied, for local paths) to a temp directory under `/tmp/`.
+1. The module repo is fetched into a shared clone cache (under `~/.bmad/cache/`) and materialized to a temp working tree (or copied, for local paths). The source may name a ref and a monorepo subdirectory, and the install tracks a channel (`stable` / `next` / `pinned`); resolution details ship with BMAD-METHOD core.
 2. The manifest is validated against §13.
 3. Files matching `bmad.install.ignore` or `.bmadignore` are excluded.
 4. Declared asset paths (§5) are walked; the target tree is staged in temp.
@@ -282,6 +284,7 @@ When `bmad-module install` processes a manifest:
 7. Each `SKILL.md` under the new tree is registered in `_bmad/_config/skill-manifest.csv`.
 8. Every copied file is registered in `_bmad/_config/files-manifest.csv` (path, sha256) for surgical uninstall.
 9. Claude-only fields (`hooks`, `mcpServers`, `lspServers`, `agents/`, `commands/`, `settings`) are copied into `_bmad/<bmad.code>/` for completeness but **not** activated. A warning is printed.
+10. The module's skills are distributed to every coding assistant the user selected at `bmad install` — read from the `ides:` list in `_bmad/_config/manifest.yaml` — landing in each assistant's skill directory (e.g. `.claude/skills/<id>/`). The canonical end-state for a skill is the IDE directory, not `_bmad/<bmad.code>/`; `update` and `remove` re-sync or prune those copies accordingly.
 
 User customizations under `_bmad/custom/<bmad.code>/` are **never** modified by `install`, `update`, or non-`--purge` `remove`.
 

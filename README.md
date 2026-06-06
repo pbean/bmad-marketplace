@@ -83,7 +83,9 @@ Installing is handled by the `bmad-module` skill, which ships with **BMAD-METHOD
 
 > "install the module `acme/acme-devlog`"
 
-`<source>` accepts a GitHub shorthand (`owner/repo`), a full git URL (`https://…`, `git@…`), or a local path. The normative contract for what the installer does — verbs, install layout, and manifest registration — is [`docs/spec.md` §12 (install-time semantics)](docs/spec.md#12-install-time-semantics). The `bmad-module` skill's own end-user docs ship with BMAD-METHOD core.
+`<source>` accepts a GitHub shorthand (optionally pinned: `owner/repo@<tag-or-branch>`), a full git URL, a browser-style deep link (GitHub `/tree/<ref>/<subdir>`, GitLab `/-/tree/…`, Gitea `/src/branch/…`, or `?path=`) — the ref and a monorepo **subdirectory** are parsed automatically, so a module living in a subfolder installs directly — or a local path. Both module formats install: the current spec (a `.claude-plugin/plugin.json` with a `bmad` block) and the **legacy** format (a `.claude-plugin/marketplace.json` + `module.yaml`). Installs track a channel — `stable` (latest release tag), `next` (default branch), or `pinned` (an explicit `--ref`/`@ref`) — via `--channel`/`--ref`; the full flag reference ships with BMAD-METHOD core.
+
+The normative contract for what the installer does — verbs, install layout, and manifest registration — is [`docs/spec.md` §12 (install-time semantics)](docs/spec.md#12-install-time-semantics). The `bmad-module` skill's own end-user docs ship with BMAD-METHOD core.
 
 ---
 
@@ -131,7 +133,7 @@ Already had a module in the old curated marketplace? See [`docs/migrating-from-o
 
 ### Specification — `docs/spec.md`
 
-Normative definition of the manifest and repository structure (spec v1.0.0, draft). Covers required/optional fields, the `bmad.*` namespace, reserved codes/prefixes, install-time semantics, and validation rules.
+Normative definition of the manifest and repository structure (spec v1.0.0). Covers required/optional fields, the `bmad.*` namespace, reserved codes/prefixes, install-time semantics, and validation rules.
 
 ### Reference modules — `examples/`
 
@@ -155,8 +157,6 @@ The pieces that *consume* a conforming module are part of **BMAD-METHOD core**, 
 
 - **The `bmad-module` install skill** — `install` / `update` / `remove` / `list` verbs for community modules. It clones the source, validates the manifest, copies the module into `_bmad/<bmad.code>/`, and registers it in the BMAD manifests with `source: 'community'`. Claude-only surfaces (hooks, MCP/LSP servers, agents, commands, settings) are **copied but not activated** — wiring them up is the user's choice via Claude Code's plugin manager. Its behavior is specified normatively in [`docs/spec.md` §12](docs/spec.md#12-install-time-semantics); the skill's end-user docs ship with BMAD-METHOD core.
 
-Spec §12 (install-time semantics) is the normative description of what the installer must do; the implementation lives upstream.
-
 ---
 
 ## Development & testing
@@ -174,7 +174,7 @@ Both reference modules must pass. If you change the validator, add or extend a f
 
 ## Spec status & versioning
 
-- **Spec version 1.0.0 (draft).** Modules declare `bmad.specVersion` so future spec revisions can apply version-appropriate validation.
+- **Spec version 1.0.0 (released).** Modules declare `bmad.specVersion` so future spec revisions can apply version-appropriate validation.
 - A module's own `version` is independent product semver; `bmad.compatibility.bmadMethod` declares the supported BMAD-METHOD installer range and is required.
 - Spec changes follow the `SPEC-RFC` process described in [`docs/spec.md` §16](docs/spec.md#16-spec-change-process) and [`CONTRIBUTING.md`](CONTRIBUTING.md#proposing-spec-changes-spec-rfc).
 

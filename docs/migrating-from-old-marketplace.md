@@ -110,13 +110,18 @@ Two things to watch when migrating an existing module:
 
 ### 3. `marketplace.json` vs `plugin.json`
 
-If your repo shipped a `.claude-plugin/marketplace.json` for the interim
-`--custom-source` discovery flow, note the difference:
+A legacy repo that ships a `.claude-plugin/marketplace.json` + `module.yaml`
+**still installs directly** — the `bmad-module` skill resolves the legacy format
+into the same on-disk layout as a current-spec module, so you are not forced to
+rewrite anything just to stay installable. Adding a `plugin.json` is still
+worthwhile: it is what this spec defines, what the validator checks, and what
+makes the same repo loadable as a Claude Code plugin. Know the difference:
 
 - **`marketplace.json`** is a *repo-level index* that lists multiple plugins for
   cross-tool discovery. Keep it only if one repo publishes several modules.
 - **`plugin.json`** is the *per-module manifest* this spec defines. It is what
-  the `bmad-module` skill and the validator read. Every module needs one.
+  the validator reads and what unlocks current-spec features. Author one per
+  module when you migrate.
 
 A single-module repo only needs `plugin.json`.
 
