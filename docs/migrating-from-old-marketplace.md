@@ -59,10 +59,14 @@ my-module/
         └── SKILL.md
 ```
 
-Your existing `module.yaml` and `module-help.csv` **carry over unchanged** —
-they still describe install-time interactive behavior and are not replaced by
-the manifest (see [spec §10](spec.md#10-why-moduleyaml-survives)). The manifest
-is *additional* static metadata, not a replacement for them.
+Your existing `module.yaml` and `module-help.csv` **carry over and still
+install**. `module.yaml` works as a **legacy bridge** (see
+[spec §10](spec.md#10-moduleyaml-legacy)) — the manifest is *additional* static
+metadata, not a replacement for it — but it is no longer the going-forward way
+to do install-time setup: new and migrating modules should fold that logic into a
+**setup skill** run via `bmad.install.postInstallSkill`. `module-help.csv` is
+**not** legacy; keep it — it remains the live source for the `bmad-help` catalog
+(see [spec §6.9](spec.md#69-help-catalog)).
 
 ### 2. Author the `plugin.json` manifest
 

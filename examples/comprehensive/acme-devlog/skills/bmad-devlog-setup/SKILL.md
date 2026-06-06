@@ -5,15 +5,25 @@ description: One-time setup for the acme-devlog module. Use after `bmad-module i
 
 # Devlog Setup
 
-Installs and configures the devlog module by reading `assets/module.yaml`, collecting answers to its prompts, and writing `_bmad/devlog/config.yaml`.
+Installs and configures the devlog module by collecting two settings and writing `_bmad/devlog/config.yaml`.
 
 This skill is invoked automatically by `bmad-module install` (via `bmad.install.postInstallSkill`). It is also safe to re-run any time — it merges over the existing config without losing prior answers.
 
 ## EXECUTION
 
-### Step 1: Load the module definition
+### Step 1: The settings to collect
 
-Read `./assets/module.yaml` from the skill root. Parse its prompt entries (e.g. `devlog_path`, `entry_format`).
+This module ships no `module.yaml` — the prompts live here, in this skill. Collect these two settings (ask for each in Step 2):
+
+- **`devlog_path`** — where daily entries are stored.
+  - Prompt: "Where should daily devlog entries be stored?"
+  - Default: `{output_folder}/devlog`
+  - Result template: `{project-root}/{value}`
+- **`entry_format`** — how entry filenames are formatted (affects how the summarize skill walks history). Single-select, default `iso`:
+  - `iso` — ISO 8601, e.g. `2026-05-21.md`
+  - `weekly` — ISO week, e.g. `2026-W21.md` (one file per week)
+  - `monthly` — Year-month, e.g. `2026-05.md` (one file per month, append entries)
+  - Result template: `{value}`
 
 ### Step 2: Collect answers
 

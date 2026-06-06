@@ -138,15 +138,15 @@ Normative definition of the manifest and repository structure (spec v1.0.0). Cov
 ### Reference modules — `examples/`
 
 - **`minimal/acme-md-lint`** — the smallest valid module: a single skill. Use as a starting template.
-- **`comprehensive/acme-devlog`** — exercises every supported surface: multiple skills, a BMAD persona-agent with `customize.toml`, a Claude subagent, a `SessionStart` hook, an MCP server stub, a setup skill, and install-time configuration via `module.yaml`.
+- **`comprehensive/acme-devlog`** — exercises every supported surface: multiple skills, a BMAD persona-agent with `customize.toml`, a Claude subagent, a `SessionStart` hook, an MCP server stub, a `bmad-help` catalog entry (`module-help.csv`), and a setup skill that handles install-time configuration.
 
-Both pass the validator (8 and 17 checks respectively) and are wired into the `validate:*` npm scripts.
+Both pass the validator (8 and 15 checks respectively) and are wired into the `validate:*` npm scripts.
 
 ### Validator — `scripts/validate-module.mjs`
 
 Enforces 15 spec checks (`C01`–`C15`) and emits 4 advisory warnings (`W01`–`W04`):
 
-- **Errors**: manifest present & parses, required fields, `name`/`bmad.code` regex, semver + compatibility range, declared paths exist with no traversal/symlink-escape, `SKILL.md` frontmatter (`name` must equal its directory basename), `moduleDefinition`/`setupSkill`/`hooks`/`mcpServers`/`customize.schemas` shape, and `.bmadignore`-vs-`bmad.install.ignore` exclusivity.
+- **Errors**: manifest present & parses, required fields, `name`/`bmad.code` regex, semver + compatibility range, declared paths exist with no traversal/symlink-escape, `SKILL.md` frontmatter (`name` must equal its directory basename), `moduleDefinition` (legacy)/`setupSkill`/`moduleHelpCsv`/`hooks`/`mcpServers`/`customize.schemas` shape, and `.bmadignore`-vs-`bmad.install.ignore` exclusivity.
 - **Warnings**: compatibility range excludes the latest known BMAD-METHOD, a reserved `bmad-` `name` prefix, a skill name colliding with an official BMAD skill, and a `license` SPDX that doesn't match the `LICENSE` file.
 
 ---

@@ -31,8 +31,6 @@
     "compatibility": {
       "bmadMethod": ">=6.6.0 <7.0.0"
     },
-    "setupSkill": "bmad-devlog-setup",
-    "moduleDefinition": "skills/bmad-devlog-setup/assets/module.yaml",
     "moduleHelpCsv": "skills/bmad-devlog-setup/assets/module-help.csv",
     "customize": {
       "schemas": ["./skills/bmad-agent-historian/customize.toml"]

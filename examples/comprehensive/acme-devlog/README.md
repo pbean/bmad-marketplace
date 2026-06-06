@@ -2,7 +2,7 @@
 
 A daily engineering devlog for BMAD-driven projects.
 
-This module demonstrates **every supported surface** of the BMAD Module Manifest Specification — skills, a persona-agent with a `customize.toml`, a Claude subagent, a SessionStart hook, an MCP server stub, install-time configuration via `module.yaml`, and a setup skill. Use it as a reference when authoring a real module.
+This module demonstrates **every supported surface** of the BMAD Module Manifest Specification — skills, a persona-agent with a `customize.toml`, a Claude subagent, a SessionStart hook, an MCP server stub, a `bmad-help` catalog entry (`module-help.csv`), and a setup skill that handles install-time configuration. Use it as a reference when authoring a real module.
 
 ## What it does
 

@@ -106,13 +106,14 @@ All BMAD-specific extensions live under one nested object. Claude Code silently 
 
 ### 6.4 Legacy module bridge
 
-These fields let a module point BMAD's install logic — the `bmad-module` skill and the BMAD-METHOD installer, which share the same resolution strategies — at existing `module.yaml` / `module-help.csv` files. See §10 for why these survive.
+> **Legacy / transitional only.** These fields exist solely so modules that have not yet migrated to this spec keep installing. New modules **MUST NOT** use them — express install-time setup with a setup skill via `bmad.install.postInstallSkill` (§6.7) instead. See §10.
+
+These fields point BMAD's install logic — the `bmad-module` skill and the BMAD-METHOD installer, which share the same resolution strategies — at an existing legacy `module.yaml`.
 
 | Field | Type | Purpose |
 |---|---|---|
-| `bmad.moduleDefinition` | string | Relative path to `module.yaml`. Default: `skills/module.yaml`. |
-| `bmad.moduleHelpCsv` | string | Relative path to `module-help.csv`. Default: `skills/module-help.csv`. |
-| `bmad.setupSkill` | string | Name of a `-setup` skill (**MUST** end in `-setup`). Triggers the setup-skill resolution strategy (Strategy 2). |
+| `bmad.moduleDefinition` | string | Relative path to a legacy `module.yaml`. Default: `skills/module.yaml`. |
+| `bmad.setupSkill` | string | Name of a `-setup` skill (**MUST** end in `-setup`). Triggers the legacy setup-skill resolution strategy (Strategy 2). |
 
 ### 6.5 Customization
 
@@ -145,6 +146,14 @@ A module **MUST NOT** ship both `bmad.install.ignore` and a top-level `.bmadigno
 | `bmad.docs.readme` | string | Relative path. Default `./README.md`. Surfaced in install confirmation and `bmad-help`. |
 | `bmad.docs.changelog` | string | Relative path. Default `./CHANGELOG.md`. |
 | `bmad.docs.homepage` | string | Relative path or URL. |
+
+### 6.9 Help catalog
+
+| Field | Type | Purpose |
+|---|---|---|
+| `bmad.moduleHelpCsv` | string | Relative path to `module-help.csv`. Default: `skills/module-help.csv`. |
+
+`module-help.csv` lists a module's skills and agents for the BMAD help system. At install time its rows are merged into `_bmad/_config/bmad-help.csv`, which the `bmad-help` skill reads at runtime to guide users. This field is **optional and independent of `module.yaml`**: a current-spec module **SHOULD** ship `module-help.csv` so its surfaces appear in `bmad-help`; if omitted, the module installs but contributes no help entries.
 
 ## 7. Reserved namespaces
 
@@ -200,18 +209,15 @@ A module **MAY** ship both. They serve different use cases:
 
 Naming: BMAD persona-agent skills **SHOULD** be named `bmad-agent-<role>` (e.g. `bmad-agent-historian`) or `<vendor>-agent-<role>` (e.g. `acme-agent-historian`). Claude subagent files have no required prefix.
 
-## 10. Why `module.yaml` survives
+## 10. `module.yaml` (legacy)
 
-`plugin.json` describes **static metadata**. `module.yaml` describes **install-time interactive behavior**: config prompts, default values, agent rosters, output-folder defaults. BMAD's install logic — the `bmad-module` skill and the BMAD-METHOD installer share the same resolution strategies — reads these at install time to drive the configuration UX.
+`module.yaml` is the install-time configuration format from the **pre-`plugin.json`** module system: it declares config prompts, default values, directory creation, and agent rosters. BMAD-METHOD's installer still reads it (including for the official modules), so it is **supported as a backward-compatibility bridge** for modules that have not yet migrated to this spec.
 
-`plugin.json` does not, and should not, carry interactive prompt definitions — that's behavior, not metadata. The two files coexist:
+**New modules MUST NOT rely on `module.yaml`.** `plugin.json` is the canonical manifest and deliberately does not carry interactive prompt definitions — that's behavior, not metadata.
 
-- `plugin.json` is canonical metadata + Claude wiring.
-- `module.yaml` is BMAD install-time behavior.
+If a new module needs install-time setup (prompting the user, creating directories, writing a config file), ship a dedicated **setup skill** and invoke it after copy via `bmad.install.postInstallSkill` (§6.7). The setup skill performs configuration directly in its `SKILL.md` instructions; see `examples/comprehensive/acme-devlog` for the pattern.
 
-If a module defines config prompts or an agent roster, it **MUST** ship `module.yaml`. Default location is `skills/module.yaml`; override via `bmad.moduleDefinition`.
-
-A module without prompts or roster (e.g. a single skill that needs no setup) **MAY** omit `module.yaml`; the resolver's fallback strategy (Strategy 5) synthesizes a minimal definition from the manifest.
+The legacy bridge fields `bmad.moduleDefinition` and `bmad.setupSkill` (§6.4) exist only to point the installer at a legacy `module.yaml`; omit them in new modules. Note that `module-help.csv` / `bmad.moduleHelpCsv` is **not** legacy — it remains the live source for the `bmad-help` catalog (§6.9).
 
 ## 11. Repository structure
 
@@ -225,13 +231,11 @@ my-module/
 ├── .bmadignore                     # OPTIONAL. Alt to bmad.install.ignore; mutually exclusive.
 │
 ├── skills/                         # All BMAD skills.
-│   ├── module.yaml                 # OPTIONAL. PluginResolver Strategy 1 anchor.
-│   ├── module-help.csv             # OPTIONAL. Paired with module.yaml.
-│   ├── bmad-<code>-setup/          # OPTIONAL. PluginResolver Strategy 2 setup skill.
+│   ├── module.yaml                 # LEGACY. Pre-plugin.json install config; new modules omit. See §10.
+│   ├── module-help.csv             # OPTIONAL. bmad-help catalog source (§6.9); independent of module.yaml.
+│   ├── bmad-<code>-setup/          # OPTIONAL. Setup skill, run via bmad.install.postInstallSkill (§6.7).
 │   │   ├── SKILL.md
 │   │   └── assets/
-│   │       ├── module.yaml
-│   │       └── module-help.csv
 │   └── <skill-name>/
 │       ├── SKILL.md                # REQUIRED per skill.
 │       ├── customize.toml          # OPTIONAL. Runtime override schema.
@@ -301,8 +305,8 @@ A conforming validator (e.g. `scripts/validate-module.mjs`) **MUST** enforce:
 7. No declared path contains `..` or resolves outside the repo via symlinks.
 8. Each `skills[]` entry contains a parseable `SKILL.md` with `name` and `description` frontmatter.
 9. Each `SKILL.md` frontmatter `name` equals its containing directory's basename.
-10. If `bmad.moduleDefinition` resolves, the YAML's `code:` field equals `bmad.code`.
-11. If `bmad.setupSkill` is set, the value ends in `-setup`.
+10. (legacy) If `bmad.moduleDefinition` resolves, the legacy `module.yaml`'s `code:` field equals `bmad.code`.
+11. (legacy) If `bmad.setupSkill` is set, the value ends in `-setup`.
 12. If `hooks` resolves, the JSON parses and uses recognized Claude hook event names (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`, etc.).
 13. If `mcpServers` resolves to a file, the JSON parses and each entry has `command` and `args`.
 14. If `bmad.customize.schemas[]` are listed, each path resolves and parses as TOML.
@@ -373,8 +377,6 @@ Warnings (non-fatal):
     "compatibility": {
       "bmadMethod": ">=6.6.0 <7.0.0"
     },
-    "setupSkill": "bmad-devlog-setup",
-    "moduleDefinition": "skills/bmad-devlog-setup/assets/module.yaml",
     "moduleHelpCsv": "skills/bmad-devlog-setup/assets/module-help.csv",
     "customize": {
       "schemas": ["./skills/bmad-agent-historian/customize.toml"]

@@ -49,8 +49,8 @@ communication_style = "Crisp, dry, footnoted. Cites entries like a historian wri
 
 The hook is convenience, not requirement. Disable it by removing the `hooks` field from `_bmad/devlog/.claude-plugin/plugin.json` (or by uninstalling). It surfaces the current entry so you have context the moment a session starts; for some teams that's noise — opt out freely.
 
-## Why `module.yaml` lives under `skills/bmad-devlog-setup/assets/`?
+## How install-time setup works
 
-This module uses PluginResolver Strategy 2 (the `-setup` skill carries the module definition in `assets/`). The advantage is that `bmad-devlog-setup` can be re-run any time to reconfigure without touching the rest of the install. The `bmad.moduleDefinition` field in `plugin.json` points the installer at the right file.
+This module ships no `module.yaml`. Install-time configuration is handled by the `bmad-devlog-setup` skill, which `plugin.json` runs after copy via `bmad.install.postInstallSkill`. The skill carries its own prompts (see its `SKILL.md`) and writes `_bmad/devlog/config.yaml`; it is safe to re-run any time to reconfigure without touching the rest of the install.
 
-A simpler module can put `module.yaml` at `skills/module.yaml` (the default) and skip `bmad.setupSkill`.
+The module's skills and agents are listed for `bmad-help` in `skills/bmad-devlog-setup/assets/module-help.csv` (pointed at by `bmad.moduleHelpCsv`). That file is part of the help catalog, not install config — it is independent of `module.yaml`.
